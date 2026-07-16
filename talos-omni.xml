@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Talos-Omni</Name>
+  <Repository>ghcr.io/siderolabs/omni:v1.9.1</Repository>
+  <Registry>https://github.com/siderolabs/omni/pkgs/container/omni</Registry>
+  <Network>br0</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/mgaliano-lab/talos-omni-unraid/issues</Support>
+  <Project>https://www.siderolabs.com/platform/saas-for-kubernetes/</Project>
+  <Overview>Sidero Omni self-hosted: plano de administracion para clusters Talos Linux. Corre en tu Unraid con IP propia (ipvlan/br0) y administra e IMPORTA clusters existentes via SideroLink (WireGuard).&#13;&#13;REQUISITOS (leer el README): certificado TLS valido (self-signed NO funciona), clave GPG para cifrar el etcd, y un proveedor de auth (SAML/OIDC). Licencia BSL: gratis para uso NO productivo / home-lab.&#13;&#13;IMPORTANTE: asignar una IP fija a este contenedor (Network=Custom br0) para que sus puertos 443/8090/8100 y el WireGuard 50180/udp no choquen con nada. Editar los argumentos en "Post Arguments" con tu dominio, IP y auth.</Overview>
+  <Category>Network:Management Tools:</Category>
+  <WebUI>https://[IP]:[PORT:443]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/mgaliano-lab/talos-omni-unraid/main/talos-omni.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/mgaliano-lab/talos-omni-unraid/main/icon/omni.png</Icon>
+  <ExtraParams>--cap-add=NET_ADMIN --device /dev/net/tun</ExtraParams>
+  <PostArgs>--account-id=REEMPLAZAR-UUID --name=unraid-omni --cert=/tls.crt --key=/tls.key --siderolink-api-cert=/tls.crt --siderolink-api-key=/tls.key --private-key-source=file:///omni.asc --event-sink-port=8091 --bind-addr=0.0.0.0:443 --siderolink-api-bind-addr=0.0.0.0:8090 --k8s-proxy-bind-addr=0.0.0.0:8100 --advertised-api-url=https://omni.EXAMPLE.TLD/ --siderolink-api-advertised-url=https://omni.EXAMPLE.TLD:8090/ --siderolink-wireguard-advertised-addr=CONTAINER_IP:50180 --advertised-kubernetes-proxy-url=https://omni.EXAMPLE.TLD:8100/ --auth-saml-enabled=true --auth-saml-url=https://sso.EXAMPLE.TLD/PATH/descriptor --initial-users=admin@EXAMPLE.TLD</PostArgs>
+  <DonateText/>
+  <DonateLink/>
+  <Description>Sidero Omni self-hosted para administrar/importar clusters Talos Linux desde tu Unraid. Ver README para el detalle de TLS, GPG, auth SAML y el override de DNS interno.</Description>
+  <Networking>
+    <Mode>br0</Mode>
+    <Publish>
+      <Port>
+        <HostPort>443</HostPort>
+        <ContainerPort>443</ContainerPort>
+        <Protocol>tcp</Protocol>
+      </Port>
+      <Port>
+        <HostPort>8090</HostPort>
+        <ContainerPort>8090</ContainerPort>
+        <Protocol>tcp</Protocol>
+      </Port>
+      <Port>
+        <HostPort>8100</HostPort>
+        <ContainerPort>8100</ContainerPort>
+        <Protocol>tcp</Protocol>
+      </Port>
+      <Port>
+        <HostPort>50180</HostPort>
+        <ContainerPort>50180</ContainerPort>
+        <Protocol>udp</Protocol>
+      </Port>
+    </Publish>
+  </Networking>
+  <Data>
+    <Volume>
+      <HostDir>/mnt/user/appdata/omni/etcd</HostDir>
+      <ContainerDir>/_out/etcd</ContainerDir>
+      <Mode>rw</Mode>
+    </Volume>
+  </Data>
+  <Config Name="WebUI / API (443 TCP)" Target="443" Default="443" Mode="tcp" Description="API principal + WebUI. Sobre la IP propia del contenedor." Type="Port" Display="always" Required="true" Mask="false">443</Config>
+  <Config Name="SideroLink API (8090 TCP)" Target="8090" Default="8090" Mode="tcp" Description="gRPC SideroLink API." Type="Port" Display="always" Required="true" Mask="false">8090</Config>
+  <Config Name="Kubernetes proxy (8100 TCP)" Target="8100" Default="8100" Mode="tcp" Description="Proxy al kube-apiserver de los clusters." Type="Port" Display="always" Required="true" Mask="false">8100</Config>
+  <Config Name="WireGuard SideroLink (50180 UDP)" Target="50180" Default="50180" Mode="udp" Description="Tunel WireGuard: los nodos Talos llaman de vuelta aca." Type="Port" Display="always" Required="true" Mask="false">50180</Config>
+  <Config Name="Estado etcd" Target="/_out/etcd" Default="/mnt/user/appdata/omni/etcd" Mode="rw" Description="Estado de Omni (etcd). CRITICO: backupear." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/omni/etcd</Config>
+  <Config Name="TLS cert" Target="/tls.crt" Default="/mnt/user/appdata/omni/tls.crt" Mode="ro" Description="Certificado TLS (fullchain) de omni.TU-DOMINIO. Self-signed NO funciona." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/omni/tls.crt</Config>
+  <Config Name="TLS key" Target="/tls.key" Default="/mnt/user/appdata/omni/tls.key" Mode="ro" Description="Clave privada del certificado TLS." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/omni/tls.key</Config>
+  <Config Name="Clave GPG (cifrado etcd)" Target="/omni.asc" Default="/mnt/user/appdata/omni/omni.asc" Mode="ro" Description="Clave GPG privada, sin passphrase, para cifrar el etcd. Ver README para generarla." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/omni/omni.asc</Config>
+</Container>

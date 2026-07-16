@@ -1,0 +1,8 @@
+# secretos — NUNCA commitear (esto es una plantilla publica)
+*.asc
+*.crt
+*.key
+*.pem
+omni.env
+etcd/
+.DS_Store
